@@ -50,7 +50,7 @@ export default async function LinkStatsPage({
       <section className="flex flex-col gap-4">
         <Link
           href="/dashboard"
-          className="text-ink-2 hover:text-ink inline-flex items-center gap-2 self-start text-sm transition-colors duration-150"
+          className="inline-flex items-center gap-2 self-start text-sm text-ink-2 transition-colors duration-150 hover:text-ink"
         >
           <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
           All links
@@ -70,7 +70,7 @@ export default async function LinkStatsPage({
             href={link.url}
             target="_blank"
             rel="noreferrer"
-            className="text-ink-2 hover:text-ink inline-flex max-w-full items-center gap-1 self-start text-sm transition-colors duration-150"
+            className="inline-flex max-w-full items-center gap-1 self-start text-sm text-ink-2 transition-colors duration-150 hover:text-ink"
           >
             <span className="truncate">{link.url}</span>
             <ArrowUpRight
@@ -80,7 +80,7 @@ export default async function LinkStatsPage({
               aria-hidden
             />
           </a>
-          <p className="text-ink-3 text-xs">
+          <p className="text-xs text-ink-3">
             Created {formatDay(link.createdAt.toISOString().slice(0, 10))}
           </p>
         </div>
@@ -104,7 +104,7 @@ export default async function LinkStatsPage({
           />
           <StatCard label="All time" value={stats.total} />
         </div>
-        <div className="border-line bg-card rounded-xl border px-2 pt-4 pb-2 sm:px-4">
+        <div className="rounded-xl border border-line bg-card px-2 pt-4 pb-2 sm:px-4">
           <ClicksChart data={stats.daily} />
         </div>
       </section>

@@ -18,3 +18,12 @@ describe("StatCard", () => {
     expect(screen.getByText("+20% vs previous 30 days")).toBeInTheDocument();
   });
 });
+
+describe("StatCard layout", () => {
+  it("applies extra classes to the card so grids can span it", () => {
+    const { container } = render(
+      <StatCard label="Clicks" value={1} className="col-span-2" />,
+    );
+    expect(container.firstChild).toHaveClass("col-span-2");
+  });
+});

@@ -32,7 +32,7 @@ export default async function DashboardPage({
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-4">
         <h1 className="text-[28px] leading-tight font-medium">Links</h1>
-        <div className="border-line bg-card rounded-xl border p-5 sm:p-6">
+        <div className="rounded-xl border border-line bg-card p-5 sm:p-6">
           <DashboardShorten origin={origin} defaultUrl={prefill} />
         </div>
       </section>
@@ -56,7 +56,7 @@ export default async function DashboardPage({
           <StatCard label="All time" value={overview.totalClicks} />
           <StatCard label="Links" value={overview.totalLinks} />
         </div>
-        <div className="border-line bg-card rounded-xl border px-2 pt-4 pb-2 sm:px-4">
+        <div className="rounded-xl border border-line bg-card px-2 pt-4 pb-2 sm:px-4">
           <ClicksChart data={overview.daily} />
         </div>
       </section>

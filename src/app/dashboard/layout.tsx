@@ -14,11 +14,11 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen">
-      <header className="border-line bg-card border-b">
+      <header className="border-b border-line bg-card">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-6 sm:px-8">
           <Logo />
           <div className="flex items-center gap-4">
-            <span className="text-ink-2 font-mono text-sm">
+            <span className="font-mono text-sm text-ink-2">
               {session.user.name}
             </span>
             <form
@@ -29,7 +29,7 @@ export default async function DashboardLayout({
             >
               <button
                 type="submit"
-                className="text-ink-2 ease-out-soft hover:bg-raised hover:text-ink inline-flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors duration-150"
+                className="inline-flex h-8 items-center gap-2 rounded-md px-2 text-sm text-ink-2 transition-colors duration-150 ease-out-soft hover:bg-raised hover:text-ink"
               >
                 <LogOut size={16} strokeWidth={1.5} aria-hidden />
                 Sign out

@@ -74,7 +74,7 @@ export function AuthForm({ mode, onSubmit }: Props) {
       {error && (
         <p
           role="alert"
-          className="bg-bad/5 text-bad rounded-lg px-3 py-2 text-sm"
+          className="rounded-lg bg-bad/5 px-3 py-2 text-sm text-bad"
         >
           {error}
         </p>
@@ -83,7 +83,7 @@ export function AuthForm({ mode, onSubmit }: Props) {
       <button
         type="submit"
         disabled={pending}
-        className="bg-ink ease-out-soft hover:bg-ink/85 mt-2 h-11 rounded-lg px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+        className="mt-2 h-11 rounded-lg bg-ink px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out-soft hover:bg-ink/85 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
       >
         {pending ? copy.busy : copy.idle}
       </button>
@@ -112,7 +112,7 @@ function Field({
   const hintId = hint ? `${name}-hint` : undefined;
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={name} className="text-ink text-sm font-medium">
+      <label htmlFor={name} className="text-sm font-medium text-ink">
         {label}
       </label>
       <input
@@ -122,10 +122,10 @@ function Field({
         autoComplete={autoComplete}
         aria-describedby={hintId}
         required
-        className="border-line-strong bg-card text-ink ease-out-soft placeholder:text-ink-3 focus:border-ink h-11 rounded-lg border px-3 text-[15px] transition-colors duration-150 outline-none"
+        className="h-11 rounded-lg border border-line-strong bg-card px-3 text-[15px] text-ink transition-colors duration-150 ease-out-soft outline-none placeholder:text-ink-3 focus:border-ink"
       />
       {hint && (
-        <p id={hintId} className="text-ink-3 text-xs">
+        <p id={hintId} className="text-xs text-ink-3">
           {hint}
         </p>
       )}

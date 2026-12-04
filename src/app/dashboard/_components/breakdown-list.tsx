@@ -9,10 +9,10 @@ type Props = {
 
 export function BreakdownList({ title, rows, total, label = (n) => n }: Props) {
   return (
-    <section className="border-line bg-card rounded-xl border p-5">
-      <h3 className="text-ink text-sm font-medium">{title}</h3>
+    <section className="rounded-xl border border-line bg-card p-5">
+      <h3 className="text-sm font-medium text-ink">{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-ink-3 mt-4 text-sm">No clicks in this period</p>
+        <p className="mt-4 text-sm text-ink-3">No clicks in this period</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {rows.map((row) => {
@@ -20,17 +20,17 @@ export function BreakdownList({ title, rows, total, label = (n) => n }: Props) {
             return (
               <li key={row.name} className="flex flex-col gap-1.5">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="text-ink truncate">{label(row.name)}</span>
-                  <span className="text-ink-2 shrink-0 font-mono text-xs tabular-nums">
+                  <span className="truncate text-ink">{label(row.name)}</span>
+                  <span className="shrink-0 font-mono text-xs text-ink-2 tabular-nums">
                     {formatNumber(row.clicks)}
-                    <span className="text-ink-3 ml-2 inline-block w-9 text-right">
+                    <span className="ml-2 inline-block w-9 text-right text-ink-3">
                       {share}%
                     </span>
                   </span>
                 </div>
-                <div className="bg-raised h-1 rounded-full" aria-hidden>
+                <div className="h-1 rounded-full bg-raised" aria-hidden>
                   <div
-                    className="bg-ink/50 h-1 rounded-full"
+                    className="h-1 rounded-full bg-ink/50"
                     style={{ width: `${Math.max(share, 2)}%` }}
                   />
                 </div>

@@ -15,15 +15,15 @@ export default async function SignupPage() {
       <h1 className="text-[28px] leading-tight font-medium">
         Create an account
       </h1>
-      <p className="text-ink-2 mt-2 mb-8 text-sm">
+      <p className="mt-2 mb-8 text-sm text-ink-2">
         A username and a password. Nothing else to confirm
       </p>
       <SignupClient />
-      <p className="text-ink-2 mt-6 text-sm">
+      <p className="mt-6 text-sm text-ink-2">
         Already have one?{" "}
         <Link
           href="/login"
-          className="text-ember hover:text-ember-deep font-medium"
+          className="font-medium text-ember hover:text-ember-deep"
         >
           Sign in
         </Link>
