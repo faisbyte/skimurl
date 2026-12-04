@@ -12,3 +12,22 @@ export function originFrom(headers: Headers, siteUrl?: string): string {
     (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? "http" : "https");
   return `${proto}://${host}`;
 }
+
+/** Where the app is deployed; short links use this host in production. */
+export const DEFAULT_SITE_URL = "https://skimurl.vercel.app";
+
+/**
+ * The fixed origin for short links, or undefined to follow the request host.
+ * Production defaults to the deployed domain so preview URLs never leak into
+ * links people share; development follows the host so local links work.
+ */
+export function resolveSiteUrl({
+  nodeEnv,
+  siteUrl,
+}: {
+  nodeEnv: string;
+  siteUrl?: string;
+}): string | undefined {
+  if (siteUrl) return siteUrl;
+  return nodeEnv === "production" ? DEFAULT_SITE_URL : undefined;
+}
