@@ -1,0 +1,96 @@
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { type Db } from "~/server/db";
+import { callerFor } from "~/test/caller";
+import { createTestDb } from "~/test/db";
+import { createUser } from "~/test/fixtures";
+
+let db: Db;
+let alice: { id: string; username: string };
+let bob: { id: string; username: string };
+
+beforeEach(async () => {
+  db = await createTestDb();
+  alice = await createUser(db, "alice");
+  bob = await createUser(db, "bob");
+});
+
+describe("link.create", () => {
+  it("requires a signed-in user", async () => {
+    await expect(
+      callerFor(db).link.create({ url: "https://example.com" }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("returns the new link", async () => {
+    const link = await callerFor(db, alice).link.create({
+      url: "https://example.com/very/long/path",
+    });
+    expect(link).toMatchObject({
+      id: expect.any(Number),
+      slug: expect.stringMatching(/^[A-Za-z0-9]{7}$/),
+      url: "https://example.com/very/long/path",
+      createdAt: expect.any(Date),
+    });
+  });
+
+  it("maps an invalid URL to BAD_REQUEST with a readable message", async () => {
+    await expect(
+      callerFor(db, alice).link.create({ url: "not a url" }),
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: "Enter a web address like example.com/page",
+    });
+  });
+
+  it("maps a taken alias to CONFLICT", async () => {
+    await callerFor(db, alice).link.create({
+      url: "https://a.com",
+      alias: "promo",
+    });
+    await expect(
+      callerFor(db, bob).link.create({ url: "https://b.com", alias: "promo" }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("treats an empty alias as no alias", async () => {
+    const link = await callerFor(db, alice).link.create({
+      url: "https://a.com",
+      alias: "   ",
+    });
+    expect(link.slug).toHaveLength(7);
+  });
+});
+
+describe("link.list", () => {
+  it("returns only the caller's links, newest first, with click counts", async () => {
+    const caller = callerFor(db, alice);
+    await caller.link.create({ url: "https://first.com", alias: "first" });
+    await caller.link.create({ url: "https://second.com", alias: "second" });
+    await callerFor(db, bob).link.create({ url: "https://bob.com" });
+
+    const links = await caller.link.list();
+
+    expect(links.map((l) => l.slug)).toEqual(["second", "first"]);
+    expect(links[0]).toMatchObject({ url: "https://second.com/", clicks: 0 });
+  });
+});
+
+describe("link.delete", () => {
+  it("removes the caller's link", async () => {
+    const caller = callerFor(db, alice);
+    const link = await caller.link.create({ url: "https://a.com" });
+    await caller.link.delete({ id: link.id });
+    await expect(caller.link.list()).resolves.toEqual([]);
+  });
+
+  it("will not delete someone else's link", async () => {
+    const link = await callerFor(db, alice).link.create({
+      url: "https://a.com",
+    });
+    await expect(
+      callerFor(db, bob).link.delete({ id: link.id }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(callerFor(db, alice).link.list()).resolves.toHaveLength(1);
+  });
+});

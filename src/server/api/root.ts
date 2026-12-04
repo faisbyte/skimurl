@@ -1,5 +1,6 @@
 import { authRouter } from "~/server/api/routers/auth";
 import { healthRouter } from "~/server/api/routers/health";
+import { linkRouter } from "~/server/api/routers/link";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -10,6 +11,7 @@ import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 export const appRouter = createTRPCRouter({
   auth: authRouter,
   health: healthRouter,
+  link: linkRouter,
 });
 
 // export type definition of API
