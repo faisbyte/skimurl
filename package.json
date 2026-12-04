@@ -22,7 +22,9 @@
     "test:watch": "vitest",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
     "verify": "tsc --noEmit && next lint --max-warnings 0 && vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "vercel-build": "drizzle-kit migrate && next build",
+    "db:setup": "node -e \"require('fs').existsSync('.env')||require('fs').copyFileSync('.env.example','.env')\" && drizzle-kit migrate && tsx --env-file=.env scripts/seed.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
