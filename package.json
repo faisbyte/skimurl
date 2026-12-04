@@ -20,7 +20,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:seed": "tsx --env-file=.env scripts/seed.ts"
+    "db:seed": "tsx --env-file=.env scripts/seed.ts",
+    "verify": "tsc --noEmit && next lint --max-warnings 0 && vitest run"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",

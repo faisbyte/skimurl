@@ -18,9 +18,9 @@ export function StatCard({
   change?: Change;
 }) {
   return (
-    <div className="border-line bg-card rounded-xl border p-5">
-      <p className="text-ink-2 text-sm">{label}</p>
-      <p className="text-ink mt-2 text-[28px] leading-none font-medium tabular-nums">
+    <div className={`rounded-xl border border-line bg-card p-5 ${className}`}>
+      <p className="text-sm text-ink-2">{label}</p>
+      <p className="mt-2 text-[28px] leading-none font-medium text-ink tabular-nums">
         {formatNumber(value)}
       </p>
       {change && (

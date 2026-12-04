@@ -31,9 +31,9 @@ export function LinksTable({ links, origin, onDelete }: Props) {
 
   if (links.length === 0) {
     return (
-      <div className="border-line-strong rounded-xl border border-dashed px-6 py-12 text-center">
-        <p className="text-ink text-sm font-medium">No links yet</p>
-        <p className="text-ink-3 mt-1 text-sm">
+      <div className="rounded-xl border border-dashed border-line-strong px-6 py-12 text-center">
+        <p className="text-sm font-medium text-ink">No links yet</p>
+        <p className="mt-1 text-sm text-ink-3">
           Shorten one above and its clicks will show up here
         </p>
       </div>
@@ -41,10 +41,10 @@ export function LinksTable({ links, origin, onDelete }: Props) {
   }
 
   return (
-    <div className="border-line bg-card overflow-hidden rounded-xl border">
+    <div className="overflow-hidden rounded-xl border border-line bg-card">
       <table className="w-full table-fixed text-sm">
         <thead>
-          <tr className="border-line text-ink-3 border-b text-left text-xs">
+          <tr className="border-b border-line text-left text-xs text-ink-3">
             <th
               scope="col"
               className="w-[45%] px-4 py-3 font-normal sm:w-[30%]"
@@ -75,14 +75,14 @@ export function LinksTable({ links, origin, onDelete }: Props) {
           {links.map((link) => (
             <tr
               key={link.id}
-              className="border-line hover:bg-raised/60 h-14 border-b transition-colors duration-150 last:border-b-0"
+              className="h-14 border-b border-line transition-colors duration-150 last:border-b-0 hover:bg-raised/60"
             >
               <td className="truncate px-4">
                 <a
                   href={shortUrl(origin, link.slug)}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:decoration-ember/40 hover:underline hover:underline-offset-4"
+                  className="hover:underline hover:decoration-ember/40 hover:underline-offset-4"
                 >
                   <ShortLink
                     origin={origin}
@@ -92,15 +92,15 @@ export function LinksTable({ links, origin, onDelete }: Props) {
                 </a>
               </td>
               <td
-                className="text-ink-2 hidden truncate px-4 sm:table-cell"
+                className="hidden truncate px-4 text-ink-2 sm:table-cell"
                 title={link.url}
               >
                 {displayUrl(link.url)}
               </td>
-              <td className="text-ink px-4 text-right font-mono tabular-nums">
+              <td className="px-4 text-right font-mono text-ink tabular-nums">
                 {formatNumber(link.clicks)}
               </td>
-              <td className="text-ink-3 hidden px-4 md:table-cell">
+              <td className="hidden px-4 text-ink-3 md:table-cell">
                 {formatDay(link.createdAt.toISOString().slice(0, 10))}
               </td>
               <td className="px-2">
@@ -113,14 +113,14 @@ export function LinksTable({ links, origin, onDelete }: Props) {
                         await onDelete(link.id);
                       }}
                       aria-label="Confirm delete"
-                      className="text-bad hover:bg-bad/5 h-8 rounded-md px-2 text-xs font-medium transition-colors duration-150"
+                      className="h-8 rounded-md px-2 text-xs font-medium text-bad transition-colors duration-150 hover:bg-bad/5"
                     >
                       Delete
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirming(null)}
-                      className="text-ink-2 hover:bg-raised h-8 rounded-md px-2 text-xs transition-colors duration-150"
+                      className="h-8 rounded-md px-2 text-xs text-ink-2 transition-colors duration-150 hover:bg-raised"
                     >
                       Cancel
                     </button>
@@ -132,7 +132,7 @@ export function LinksTable({ links, origin, onDelete }: Props) {
                       href={`/dashboard/links/${link.id}`}
                       aria-label={`Stats for ${link.slug}`}
                       title="Stats"
-                      className="text-ink-3 ease-out-soft hover:bg-raised hover:text-ink inline-flex size-8 items-center justify-center rounded-md transition-colors duration-150"
+                      className="inline-flex size-8 items-center justify-center rounded-md text-ink-3 transition-colors duration-150 ease-out-soft hover:bg-raised hover:text-ink"
                     >
                       <ChartNoAxesColumn size={16} strokeWidth={1.5} />
                     </Link>
@@ -141,7 +141,7 @@ export function LinksTable({ links, origin, onDelete }: Props) {
                       onClick={() => setConfirming(link.id)}
                       aria-label={`Delete ${link.slug}`}
                       title="Delete"
-                      className="text-ink-3 ease-out-soft hover:bg-bad/5 hover:text-bad inline-flex size-8 items-center justify-center rounded-md transition-colors duration-150"
+                      className="inline-flex size-8 items-center justify-center rounded-md text-ink-3 transition-colors duration-150 ease-out-soft hover:bg-bad/5 hover:text-bad"
                     >
                       <Trash2 size={16} strokeWidth={1.5} />
                     </button>

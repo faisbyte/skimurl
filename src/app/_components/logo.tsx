@@ -5,7 +5,7 @@ export function Logo() {
   return (
     <Link
       href="/"
-      className="text-ink inline-flex items-center gap-2 text-[17px] font-semibold"
+      className="inline-flex items-center gap-2 text-[17px] font-semibold text-ink"
     >
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
         <path

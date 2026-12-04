@@ -23,7 +23,7 @@ export function ShortLink({
     >
       <span
         className={
-          hideHostOnMobile ? "text-ink-3 hidden sm:inline" : "text-ink-3"
+          hideHostOnMobile ? "hidden text-ink-3 sm:inline" : "text-ink-3"
         }
       >
         {host}
@@ -58,7 +58,7 @@ export function CopyButton({
         await navigator.clipboard.writeText(text);
         setCopied(true);
       }}
-      className={`text-ink-3 ease-out-soft hover:bg-raised hover:text-ink inline-flex size-8 items-center justify-center rounded-md transition-colors duration-150 ${className}`}
+      className={`inline-flex size-8 items-center justify-center rounded-md text-ink-3 transition-colors duration-150 ease-out-soft hover:bg-raised hover:text-ink ${className}`}
     >
       {copied ? (
         <Check size={16} strokeWidth={1.5} className="text-good" />

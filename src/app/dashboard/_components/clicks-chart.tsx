@@ -155,13 +155,13 @@ export function ClicksChart({ data }: { data: Point[] }) {
       {hovered && active !== null && (
         <div
           role="tooltip"
-          className="border-line bg-card pointer-events-none absolute top-0 rounded-lg border px-3 py-2 text-xs shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+          className="pointer-events-none absolute top-0 rounded-lg border border-line bg-card px-3 py-2 text-xs shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
           style={{
             left: Math.min(Math.max(x(active) - 56, 0), width - 112),
           }}
         >
           <div className="text-ink-3">{formatDay(hovered.date)}</div>
-          <div className="text-ink font-medium tabular-nums">
+          <div className="font-medium text-ink tabular-nums">
             {formatNumber(hovered.clicks)}{" "}
             {hovered.clicks === 1 ? "click" : "clicks"}
           </div>
