@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 
 import { formatChange } from "~/lib/format";
 import { getOrigin } from "~/server/origin";
+import { requireUser } from "~/server/require-user";
 import { api } from "~/trpc/server";
 import { ClicksChart } from "./_components/clicks-chart";
 import {
@@ -18,6 +19,7 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireUser();
   const params = await searchParams;
   const days = parseRange(params.days);
   const prefill = typeof params.url === "string" ? params.url : undefined;

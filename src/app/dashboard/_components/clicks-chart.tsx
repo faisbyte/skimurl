@@ -63,13 +63,12 @@ export function ClicksChart({ data }: { data: Point[] }) {
       : "Clicks per day";
 
   return (
-    <div ref={ref} className="relative w-full">
+    <div ref={ref} className="relative w-full min-w-0">
       <svg
         role="img"
         aria-label={summary}
-        width={width}
-        height={HEIGHT}
-        className="block"
+        viewBox={`0 0 ${width} ${HEIGHT}`}
+        className="block h-auto w-full"
         onMouseLeave={() => setActive(null)}
       >
         {ticks.map((t) => (

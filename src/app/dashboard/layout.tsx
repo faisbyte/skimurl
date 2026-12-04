@@ -1,16 +1,15 @@
 import { LogOut } from "lucide-react";
-import { redirect } from "next/navigation";
 
 import { Logo } from "~/app/_components/logo";
-import { auth, signOut } from "~/server/auth";
+import { signOut } from "~/server/auth";
+import { requireUser } from "~/server/require-user";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const user = await requireUser();
 
   return (
     <div className="min-h-screen">
@@ -18,9 +17,7 @@ export default async function DashboardLayout({
         <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-6 sm:px-8">
           <Logo />
           <div className="flex items-center gap-4">
-            <span className="font-mono text-sm text-ink-2">
-              {session.user.name}
-            </span>
+            <span className="font-mono text-sm text-ink-2">{user.name}</span>
             <form
               action={async () => {
                 "use server";

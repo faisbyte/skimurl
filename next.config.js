@@ -5,6 +5,9 @@
 import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
-const config = {};
+const config = {
+  // Lets the end-to-end server build next to a running dev server.
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
+};
 
 export default config;
