@@ -75,6 +75,22 @@ drizzle/               SQL migrations
 e2e/                   Playwright tests
 ```
 
+## Releases
+
+Each release is a git tag (`v1.0.0`, `v1.1.0`, …) on `main`, and [CHANGELOG.md](CHANGELOG.md) lists what changed. To ship the next version:
+
+1. Do the work on feature branches and merge them into `main` once `pnpm verify` and `pnpm test:e2e` pass
+2. On a `release/vX.Y.Z` branch, bump `version` in `package.json` and add a section to `CHANGELOG.md`
+   - **Patch** (1.0.1): bug fixes only
+   - **Minor** (1.1.0): new features that don't break anything
+   - **Major** (2.0.0): changes that break existing links, accounts or data
+3. Merge it into `main`, then tag and push:
+   ```bash
+   git tag -a vX.Y.Z -m "skimurl vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+4. Vercel deploys `main` automatically. To roll back, redeploy an earlier deployment from the Vercel dashboard
+
 ## Not done yet
 
 - Rate limiting on sign-in and link creation
