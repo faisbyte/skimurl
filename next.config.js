@@ -8,6 +8,8 @@ import "./src/env.js";
 const config = {
   // Lets the end-to-end server build next to a running dev server.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  // Pin the project root so a stray lockfile in a parent folder is ignored.
+  outputFileTracingRoot: import.meta.dirname,
 };
 
 export default config;
