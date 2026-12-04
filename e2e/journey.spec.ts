@@ -72,3 +72,26 @@ test("the landing page has no stack credit in the footer", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText("built with the T3 stack")).toHaveCount(0);
 });
+
+test("the site has the ticket-stub favicon", async ({ page, request }) => {
+  await page.goto("/");
+  const href = await page
+    .locator('link[rel="icon"][type="image/svg+xml"]')
+    .getAttribute("href");
+  expect(href).toBeTruthy();
+
+  const svg = await request.get(href!);
+  expect(svg.status()).toBe(200);
+  expect(await svg.text()).toContain("#c2410c");
+
+  const ico = await request.get("/favicon.ico");
+  expect(ico.status()).toBe(200);
+  expect(ico.headers()["content-type"]).toContain("image/");
+  // The old file was create-t3-app's default icon
+  expect((await ico.body()).length).not.toBe(15406);
+
+  const apple = await page
+    .locator('link[rel="apple-touch-icon"]')
+    .getAttribute("href");
+  expect((await request.get(apple!)).status()).toBe(200);
+});
