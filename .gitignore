@@ -10,11 +10,22 @@
 
 # database
 /prisma/db.sqlite
+e2e.sqlite
+
+# playwright
+/test-results/
+/playwright-report/
 /prisma/db.sqlite-journal
 db.sqlite
+e2e.sqlite
+
+# playwright
+/test-results/
+/playwright-report/
 
 # next.js
 /.next/
+/.next-e2e/
 /out/
 next-env.d.ts
 

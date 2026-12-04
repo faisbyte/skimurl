@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { countryName, formatChange, formatDay } from "~/lib/format";
 import { shortUrl } from "~/lib/short-url";
 import { getOrigin } from "~/server/origin";
+import { requireUser } from "~/server/require-user";
 import { api } from "~/trpc/server";
 import { BreakdownList } from "../../_components/breakdown-list";
 import { ClicksChart } from "../../_components/clicks-chart";
@@ -34,6 +35,7 @@ export default async function LinkStatsPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireUser();
   const { id } = await params;
   const linkId = Number(id);
   if (!Number.isInteger(linkId)) notFound();

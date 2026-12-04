@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 import { AuthForm } from "~/app/_components/auth-form";
+import { afterAuthPath } from "~/lib/paths";
 import { api } from "~/trpc/react";
 
 async function signInWith(values: { username: string; password: string }) {
@@ -11,7 +12,7 @@ async function signInWith(values: { username: string; password: string }) {
   return result?.error ? "Wrong username or password" : null;
 }
 
-export function LoginClient() {
+export function LoginClient({ pendingUrl }: { pendingUrl?: string }) {
   const router = useRouter();
   return (
     <AuthForm
@@ -19,7 +20,7 @@ export function LoginClient() {
       onSubmit={async (values) => {
         const error = await signInWith(values);
         if (!error) {
-          router.push("/dashboard");
+          router.push(afterAuthPath(pendingUrl));
           router.refresh();
         }
         return error;
@@ -28,7 +29,7 @@ export function LoginClient() {
   );
 }
 
-export function SignupClient() {
+export function SignupClient({ pendingUrl }: { pendingUrl?: string }) {
   const router = useRouter();
   const register = api.auth.register.useMutation();
   return (
@@ -44,7 +45,7 @@ export function SignupClient() {
         }
         const error = await signInWith(values);
         if (!error) {
-          router.push("/dashboard");
+          router.push(afterAuthPath(pendingUrl));
           router.refresh();
         }
         return error;
