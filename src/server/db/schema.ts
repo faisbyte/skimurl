@@ -28,7 +28,7 @@ export const posts = createTable(
   (t) => [
     index("created_by_idx").on(t.createdById),
     index("name_idx").on(t.name),
-  ]
+  ],
 );
 
 export const users = createTable("user", (d) => ({
@@ -70,7 +70,7 @@ export const accounts = createTable(
       columns: [t.provider, t.providerAccountId],
     }),
     index("account_user_id_idx").on(t.userId),
-  ]
+  ],
 );
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
@@ -87,7 +87,7 @@ export const sessions = createTable(
       .references(() => users.id),
     expires: d.integer({ mode: "timestamp" }).notNull(),
   }),
-  (t) => [index("session_userId_idx").on(t.userId)]
+  (t) => [index("session_userId_idx").on(t.userId)],
 );
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
@@ -101,5 +101,5 @@ export const verificationTokens = createTable(
     token: d.text({ length: 255 }).notNull(),
     expires: d.integer({ mode: "timestamp" }).notNull(),
   }),
-  (t) => [primaryKey({ columns: [t.identifier, t.token] })]
+  (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );

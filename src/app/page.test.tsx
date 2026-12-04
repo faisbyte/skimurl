@@ -7,6 +7,8 @@ import Home from "./page";
 describe("Home page", () => {
   it("shows the product name", () => {
     render(<Home />);
-    expect(screen.getByRole("heading", { name: "skimurl" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "skimurl" }),
+    ).toBeInTheDocument();
   });
 });
