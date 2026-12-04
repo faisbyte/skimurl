@@ -62,3 +62,11 @@ test("a stats page requires signing in", async ({ page }) => {
   await page.goto("/dashboard/links/1");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("the landing page has no stack credit in the footer", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Short links that tell you who clicked" }),
+  ).toBeVisible();
+  await expect(page.getByText("built with the T3 stack")).toHaveCount(0);
+});

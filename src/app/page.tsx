@@ -28,10 +28,6 @@ export default async function Home() {
 
         <ProductPreview origin={origin} />
       </main>
-
-      <footer className="mx-auto w-full max-w-[1200px] px-6 py-8 text-xs text-ink-3 sm:px-8">
-        skimurl · built with the T3 stack
-      </footer>
     </div>
   );
 }
