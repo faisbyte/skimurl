@@ -2,6 +2,17 @@
 
 All notable changes to skimurl are listed here. Versions follow [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 
+## [1.0.1] - 2026-12-04
+
+### Added
+
+- skimurl favicon: the ticket-stub mark as an SVG tab icon, `favicon.ico` and an Apple touch icon
+
+### Fixed
+
+- CI failed intermittently because browser tests ran against the development server, which compiles each page on first visit. They now run against a production build
+- CI posts the end of a failing step's output as an annotation on the run page
+
 ## [1.0.0] - 2026-12-04
 
 First release, deployed at https://skimurl.vercel.app.
@@ -18,4 +29,5 @@ First release, deployed at https://skimurl.vercel.app.
 - Migrations run automatically on Vercel builds; `pnpm db:setup` prepares a local database with a demo account
 - Unit, component and browser tests, and CI on GitHub Actions
 
+[1.0.1]: https://github.com/faisbyte/skimurl/releases/tag/v1.0.1
 [1.0.0]: https://github.com/faisbyte/skimurl/releases/tag/v1.0.0
