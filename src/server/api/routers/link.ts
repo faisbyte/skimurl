@@ -3,6 +3,7 @@ import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import { getLinkStats, getOverview } from "~/server/analytics";
 import { clicks, links } from "~/server/db/schema";
 import { createLink, LinkError } from "~/server/links";
 
@@ -12,6 +13,10 @@ const ERROR_CODES = {
   ALIAS_TAKEN: "CONFLICT",
   SLUG_EXHAUSTED: "INTERNAL_SERVER_ERROR",
 } as const;
+
+const rangeInput = z.object({
+  days: z.union([z.literal(7), z.literal(30), z.literal(90)]),
+});
 
 export const linkRouter = createTRPCRouter({
   create: protectedProcedure
@@ -63,4 +68,20 @@ export const linkRouter = createTRPCRouter({
       if (deleted.length === 0) throw new TRPCError({ code: "NOT_FOUND" });
       return { id: input.id };
     }),
+
+  stats: protectedProcedure
+    .input(rangeInput.extend({ id: z.number().int() }))
+    .query(async ({ ctx, input }) => {
+      const stats = await getLinkStats(ctx.db, ctx.session.user.id, input.id, {
+        days: input.days,
+      });
+      if (!stats) throw new TRPCError({ code: "NOT_FOUND" });
+      return stats;
+    }),
+
+  overview: protectedProcedure
+    .input(rangeInput)
+    .query(({ ctx, input }) =>
+      getOverview(ctx.db, ctx.session.user.id, { days: input.days }),
+    ),
 });
