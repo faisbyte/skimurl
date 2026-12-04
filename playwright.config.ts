@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   reporter: "list",
+  // A production server answers in milliseconds; this is headroom for slow CI machines.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
     // A regular desktop browser: the headless default looks like a bot and
@@ -15,9 +17,11 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `rm -f e2e.sqlite && drizzle-kit migrate && next dev --port ${PORT}`,
+    // A production build, not `next dev`: dev compiles each page on first
+    // visit, which made the first assertions time out on slow CI runners.
+    command: `rm -f e2e.sqlite && drizzle-kit migrate && next build && next start --port ${PORT}`,
     url: `http://localhost:${PORT}/login`,
-    timeout: 120_000,
+    timeout: 300_000,
     reuseExistingServer: false,
     env: {
       DATABASE_URL: "file:./e2e.sqlite",

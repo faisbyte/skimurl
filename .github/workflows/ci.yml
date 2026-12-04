@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 jobs:
@@ -11,6 +10,9 @@ jobs:
     env:
       DATABASE_URL: file:./ci.sqlite
       AUTH_SECRET: ci-secret
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -18,8 +20,16 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
-      - run: pnpm build
+
+      # Each step tees its output; on failure the last lines become a public
+      # annotation, so the cause shows on the run page without opening logs.
+      - name: Install
+        run: ./.github/run-step.sh install pnpm install --frozen-lockfile
+      - name: Typecheck, lint and unit tests
+        run: ./.github/run-step.sh verify pnpm verify
+      - name: Install Playwright
+        run: ./.github/run-step.sh playwright pnpm exec playwright install --with-deps chromium
+      - name: Browser tests
+        run: ./.github/run-step.sh e2e pnpm test:e2e
+      - name: Build
+        run: ./.github/run-step.sh build pnpm build
