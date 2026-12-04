@@ -49,6 +49,13 @@ export default tseslint.config(
     },
   },
   {
+    files: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      // expect.any() and friends are typed as `any` by design.
+      "@typescript-eslint/no-unsafe-assignment": "off",
+    },
+  },
+  {
     linterOptions: {
       reportUnusedDisableDirectives: true,
     },
