@@ -94,3 +94,47 @@ describe("link.delete", () => {
     await expect(callerFor(db, alice).link.list()).resolves.toHaveLength(1);
   });
 });
+
+describe("link.stats", () => {
+  it("returns stats for the caller's own link", async () => {
+    const link = await callerFor(db, alice).link.create({
+      url: "https://a.com",
+    });
+    const stats = await callerFor(db, alice).link.stats({
+      id: link.id,
+      days: 7,
+    });
+    expect(stats.daily).toHaveLength(7);
+    expect(stats.link.slug).toBe(link.slug);
+  });
+
+  it("returns NOT_FOUND for someone else's link", async () => {
+    const link = await callerFor(db, alice).link.create({
+      url: "https://a.com",
+    });
+    await expect(
+      callerFor(db, bob).link.stats({ id: link.id, days: 7 }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("only accepts 7, 30 or 90 day windows", async () => {
+    await expect(
+      callerFor(db, alice).link.stats({ id: 1, days: 5 as 7 }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("link.overview", () => {
+  it("requires a signed-in user", async () => {
+    await expect(
+      callerFor(db).link.overview({ days: 30 }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("summarises the caller's links", async () => {
+    await callerFor(db, alice).link.create({ url: "https://a.com" });
+    const overview = await callerFor(db, alice).link.overview({ days: 30 });
+    expect(overview).toMatchObject({ totalLinks: 1, totalClicks: 0 });
+    expect(overview.daily).toHaveLength(30);
+  });
+});
