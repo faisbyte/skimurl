@@ -78,3 +78,33 @@ describe("ShortenForm", () => {
     );
   });
 });
+
+describe("ShortenForm for guests", () => {
+  it("can hide the custom alias option", () => {
+    render(
+      <ShortenForm
+        origin="https://skim.example"
+        onCreate={vi.fn<OnCreate>()}
+        allowAlias={false}
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Add custom alias" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a note under the result only after shortening", async () => {
+    const user = userEvent.setup();
+    render(
+      <ShortenForm
+        origin="https://skim.example"
+        onCreate={vi.fn<OnCreate>(async () => ({ ok: true, slug: "abc1234" }))}
+        resultNote={<p>Track this link</p>}
+      />,
+    );
+    expect(screen.queryByText("Track this link")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Long link"), "example.com");
+    await user.click(screen.getByRole("button", { name: "Shorten" }));
+    expect(await screen.findByText("Track this link")).toBeInTheDocument();
+  });
+});

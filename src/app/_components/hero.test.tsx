@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { GuestShortenForm, SiteHeader } from "./hero";
+import { SiteHeader, TrackPrompt } from "./hero";
 
 describe("SiteHeader", () => {
   it("offers sign in and sign up to guests", () => {
@@ -29,26 +28,16 @@ describe("SiteHeader", () => {
   });
 });
 
-describe("GuestShortenForm", () => {
-  it("hands the pasted link on for sign up", async () => {
-    const user = userEvent.setup();
-    const onSubmit = vi.fn();
-    render(<GuestShortenForm onSubmit={onSubmit} />);
-    await user.type(screen.getByLabelText("Long link"), " example.com/long ");
-    await user.click(screen.getByRole("button", { name: "Shorten" }));
-    expect(onSubmit).toHaveBeenCalledWith("example.com/long");
-  });
-
-  it("ignores an empty submission", async () => {
-    const user = userEvent.setup();
-    const onSubmit = vi.fn();
-    render(<GuestShortenForm onSubmit={onSubmit} />);
-    await user.click(screen.getByRole("button", { name: "Shorten" }));
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it("explains that shortening needs an account", () => {
-    render(<GuestShortenForm onSubmit={vi.fn()} />);
-    expect(screen.getByText(/free account/i)).toBeInTheDocument();
+describe("TrackPrompt", () => {
+  it("invites the guest to sign up or sign in to track the link", () => {
+    render(<TrackPrompt />);
+    expect(screen.getByText(/see who clicks it/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Create an account" }),
+    ).toHaveAttribute("href", "/signup");
+    expect(screen.getByRole("link", { name: "sign in" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
   });
 });

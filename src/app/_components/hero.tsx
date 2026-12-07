@@ -1,11 +1,10 @@
 "use client";
 
-import { Link2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
 
-import { authPath } from "~/lib/paths";
+import { ShortenForm } from "~/app/dashboard/_components/shorten-form";
+import { rememberGuestLink } from "~/lib/guest-links";
+import { api } from "~/trpc/react";
 import { Logo } from "./logo";
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
@@ -41,61 +40,53 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-export function GuestShortenForm({
-  onSubmit,
-}: {
-  onSubmit: (url: string) => void;
-}) {
-  const [url, setUrl] = useState("");
+const promptLink =
+  "font-medium text-ember underline decoration-ember/30 underline-offset-4 transition-colors duration-150 hover:text-ember-deep hover:decoration-ember-deep";
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    const trimmed = url.trim();
-    if (trimmed) onSubmit(trimmed);
-  }
-
+/** Shown under a guest's new link: the short link works, tracking needs an account. */
+export function TrackPrompt() {
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <label htmlFor="guest-url" className="sr-only">
-          Long link
-        </label>
-        <div className="relative flex-1">
-          <Link2
-            size={18}
-            strokeWidth={1.5}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-3"
-            aria-hidden
-          />
-          <input
-            id="guest-url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="Paste a long link"
-            autoComplete="off"
-            spellCheck={false}
-            className="h-12 w-full rounded-lg border border-line-strong bg-card pr-3 pl-10 text-[15px] text-ink transition-colors duration-150 ease-out-soft outline-none placeholder:text-ink-3 focus:border-ink"
-          />
-        </div>
-        <button
-          type="submit"
-          className="h-12 rounded-lg bg-ember px-6 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out-soft hover:bg-ember-deep active:scale-[0.98]"
-        >
-          Shorten
-        </button>
-      </div>
-      <p className="text-sm text-ink-3">
-        Shortening needs a free account: a username and a password, nothing else
-      </p>
-    </form>
+    <p className="text-sm leading-6 text-ink-2">
+      Want to see who clicks it?{" "}
+      <Link href="/signup" className={promptLink}>
+        Create an account
+      </Link>{" "}
+      or{" "}
+      <Link href="/login" className={promptLink}>
+        sign in
+      </Link>{" "}
+      and this link moves into your dashboard with its clicks
+    </p>
   );
 }
 
-export function GuestShorten() {
-  const router = useRouter();
+export function GuestShorten({ origin }: { origin: string }) {
+  const create = api.link.createGuest.useMutation();
   return (
-    <GuestShortenForm
-      onSubmit={(url) => router.push(authPath("/signup", url))}
-    />
+    <div className="flex flex-col gap-3">
+      <ShortenForm
+        origin={origin}
+        allowAlias={false}
+        resultNote={<TrackPrompt />}
+        onCreate={async ({ url }) => {
+          try {
+            const link = await create.mutateAsync({ url });
+            rememberGuestLink(link.claimToken);
+            return { ok: true, slug: link.slug };
+          } catch (e) {
+            return {
+              ok: false,
+              error:
+                e instanceof Error ? e.message : "Could not shorten that link",
+            };
+          }
+        }}
+      />
+      {!create.data && (
+        <p className="text-sm text-ink-3">
+          No account needed. Sign in to pick your own alias and track clicks
+        </p>
+      )}
+    </div>
   );
 }

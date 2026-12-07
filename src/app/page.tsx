@@ -22,7 +22,11 @@ export default async function Home() {
             by day, source, country and device
           </p>
           <div className="mt-10">
-            {signedIn ? <DashboardShorten origin={origin} /> : <GuestShorten />}
+            {signedIn ? (
+              <DashboardShorten origin={origin} />
+            ) : (
+              <GuestShorten origin={origin} />
+            )}
           </div>
         </section>
 

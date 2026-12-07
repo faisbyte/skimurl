@@ -1,3 +1,6 @@
+import { randomBytes } from "node:crypto";
+import { and, inArray, isNull } from "drizzle-orm";
+
 import { type Db } from "~/server/db";
 import { links } from "~/server/db/schema";
 import { generateSlug, validateCustomSlug } from "~/lib/slug";
@@ -30,17 +33,24 @@ function isUniqueViolation(error: unknown): boolean {
   return false;
 }
 
-async function insert(db: Db, userId: string, url: string, slug: string) {
+async function insert(
+  db: Db,
+  userId: string | null,
+  url: string,
+  slug: string,
+) {
+  const claimToken = userId ? null : randomBytes(24).toString("base64url");
   const [link] = await db
     .insert(links)
-    .values({ userId, url, slug })
+    .values({ userId, url, slug, claimToken })
     .returning();
   return link!;
 }
 
+/** Creates a short link. Pass a null userId for a guest, who gets a claim token instead. */
 export async function createLink(
   db: Db,
-  userId: string,
+  userId: string | null,
   input: NewLink,
   generate: () => string = generateSlug,
 ) {
@@ -49,6 +59,9 @@ export async function createLink(
 
   const alias = input.alias?.trim();
   if (alias) {
+    if (!userId) {
+      throw new LinkError("INVALID_ALIAS", "Sign in to choose a custom alias.");
+    }
     const check = validateCustomSlug(alias);
     if (!check.ok) throw new LinkError("INVALID_ALIAS", check.reason);
     try {
@@ -67,4 +80,19 @@ export async function createLink(
     }
   }
   throw new LinkError("SLUG_EXHAUSTED");
+}
+
+/** Gives the user every unclaimed guest link whose claim token they hold. */
+export async function claimLinks(
+  db: Db,
+  userId: string,
+  tokens: string[],
+): Promise<number> {
+  if (tokens.length === 0) return 0;
+  const claimed = await db
+    .update(links)
+    .set({ userId, claimToken: null })
+    .where(and(inArray(links.claimToken, tokens), isNull(links.userId)))
+    .returning({ id: links.id });
+  return claimed.length;
 }

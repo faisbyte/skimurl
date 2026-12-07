@@ -6,6 +6,7 @@ import { requireUser } from "~/server/require-user";
 import { api } from "~/trpc/server";
 import { ClicksChart } from "./_components/clicks-chart";
 import {
+  DashboardClaim,
   DashboardLinks,
   DashboardShorten,
 } from "./_components/dashboard-actions";
@@ -34,6 +35,7 @@ export default async function DashboardPage({
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-4">
         <h1 className="text-[28px] leading-tight font-medium">Links</h1>
+        <DashboardClaim />
         <div className="rounded-xl border border-line bg-card p-5 sm:p-6">
           <DashboardShorten origin={origin} defaultUrl={prefill} />
         </div>

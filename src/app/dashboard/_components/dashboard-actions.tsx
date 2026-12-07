@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { api } from "~/trpc/react";
+import { ClaimGuestLinks } from "./claim-guest-links";
 import { LinksTable, type LinkRow } from "./links-table";
 import { ShortenForm } from "./shorten-form";
 
@@ -54,6 +55,17 @@ export function DashboardLinks({
       onDelete={async (id) => {
         await remove.mutateAsync({ id });
       }}
+    />
+  );
+}
+
+export function DashboardClaim() {
+  const router = useRouter();
+  const claim = api.link.claim.useMutation();
+  return (
+    <ClaimGuestLinks
+      claim={async (tokens) => (await claim.mutateAsync({ tokens })).claimed}
+      onClaimed={() => router.refresh()}
     />
   );
 }
