@@ -32,10 +32,12 @@ export const links = createTable(
     id: d.integer({ mode: "number" }).primaryKey({ autoIncrement: true }),
     slug: d.text({ length: 32 }).notNull().unique(),
     url: d.text({ length: 2048 }).notNull(),
+    // Null for links made by guests until someone claims them.
     userId: d
       .text({ length: 255 })
-      .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    // Secret the guest's browser keeps so they can claim the link after signing up.
+    claimToken: d.text({ length: 64 }).unique(),
     createdAt: d
       .integer({ mode: "timestamp" })
       .default(sql`(unixepoch())`)

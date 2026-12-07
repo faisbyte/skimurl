@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { type Db } from "~/server/db";
 import { createTestDb } from "~/test/db";
 import { createUser } from "~/test/fixtures";
-import { createLink, LinkError } from "./links";
+import { claimLinks, createLink, LinkError } from "./links";
+import { links } from "~/server/db/schema";
+import { eq } from "drizzle-orm";
 
 let db: Db;
 let userId: string;
@@ -77,5 +79,60 @@ describe("createLink", () => {
     await expect(
       createLink(db, userId, { url: "javascript:alert(1)" }),
     ).rejects.toMatchObject({ code: "INVALID_URL" });
+  });
+});
+
+describe("createLink for guests", () => {
+  it("creates an unowned link with a claim token", async () => {
+    const link = await createLink(db, null, { url: "example.com/guest" });
+    expect(link.userId).toBeNull();
+    expect(link.slug).toHaveLength(7);
+    expect(link.claimToken).toMatch(/^[A-Za-z0-9_-]{32,}$/);
+  });
+
+  it("gives every guest link a different claim token", async () => {
+    const a = await createLink(db, null, { url: "https://a.com" });
+    const b = await createLink(db, null, { url: "https://b.com" });
+    expect(a.claimToken).not.toBe(b.claimToken);
+  });
+
+  it("does not give owned links a claim token", async () => {
+    const link = await createLink(db, userId, { url: "https://a.com" });
+    expect(link.claimToken).toBeNull();
+  });
+
+  it("keeps custom aliases for signed-in users", async () => {
+    await expect(
+      createLink(db, null, { url: "https://a.com", alias: "promo" }),
+    ).rejects.toMatchObject({
+      code: "INVALID_ALIAS",
+      message: "Sign in to choose a custom alias.",
+    });
+  });
+});
+
+describe("claimLinks", () => {
+  it("moves guest links into the user's account", async () => {
+    const guest = await createLink(db, null, { url: "https://a.com" });
+    await expect(claimLinks(db, userId, [guest.claimToken!])).resolves.toBe(1);
+
+    const stored = await db.query.links.findFirst({
+      where: eq(links.id, guest.id),
+    });
+    expect(stored).toMatchObject({ userId, claimToken: null });
+  });
+
+  it("cannot claim the same link twice", async () => {
+    const other = await createUser(db, "bob");
+    const guest = await createLink(db, null, { url: "https://a.com" });
+    await claimLinks(db, userId, [guest.claimToken!]);
+    await expect(claimLinks(db, other.id, [guest.claimToken!])).resolves.toBe(
+      0,
+    );
+  });
+
+  it("ignores unknown tokens and empty lists", async () => {
+    await expect(claimLinks(db, userId, ["not-a-real-token"])).resolves.toBe(0);
+    await expect(claimLinks(db, userId, [])).resolves.toBe(0);
   });
 });
