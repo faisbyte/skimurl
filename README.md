@@ -1,6 +1,6 @@
 # skimurl
 
-Shorten long links and see who clicks them. Sign up with a username and a password, shorten links (with an optional custom alias), and see clicks by day, referrer, country, device and browser.
+Shorten long links and see who clicks them. Anyone can shorten a link without an account. Sign up with a username and a password to pick custom aliases and see clicks by day, referrer, country, device and browser.
 
 Built with the [T3 stack](https://create.t3.gg): Next.js (App Router), tRPC, Drizzle ORM, NextAuth and Tailwind CSS, on SQLite through libSQL. Locally the database is a file. In production it is a free [Turso](https://turso.tech) database.
 
@@ -58,6 +58,7 @@ Country stats come from Vercel's `x-vercel-ip-country` header, so locally every 
 
 - **Short links**: `/[slug]` looks up the link, records the click and redirects with a 307. Unknown codes get a 404 page. Codes are 7 random base62 characters, and the server retries if one is already taken.
 - **Clicks**: each click stores the referrer's host, country, device and browser. It doesn't store IP addresses or full user agents. Crawlers and link-preview bots (Slack, WhatsApp, Googlebot and others) are redirected but not counted.
+- **Guest links**: links made without an account have no owner and a random claim token, which the browser keeps in localStorage. After signing up or signing in, the dashboard sends those tokens to `link.claim` and the links (and their clicks) join the account. Each token works once.
 - **Accounts**: passwords are hashed with scrypt and a per-user salt. Sessions are signed JWT cookies from NextAuth's credentials provider. There's no email, so there's no password reset either.
 
 ```
@@ -65,7 +66,7 @@ src/
   app/                 pages: landing, login/signup, dashboard, [slug] redirect
   lib/                 pure helpers: URL and slug rules, visitor parsing, formatting
   server/
-    api/routers/       tRPC: auth.register, link.create/list/delete/stats/overview
+    api/routers/       tRPC: auth.register, link.create/createGuest/claim/list/delete/stats/overview
     auth/              NextAuth config, accounts, password hashing
     db/                Drizzle schema and client
     analytics.ts       click aggregation queries
@@ -93,6 +94,6 @@ Each release is a git tag (`v1.0.0`, `v1.1.0`, …) on `main`, and [CHANGELOG.md
 
 ## Not done yet
 
-- Rate limiting on sign-in and link creation
+- Rate limiting on sign-in and link creation (more important now that guests can shorten)
 - Password change or reset
 - Expiring links and QR codes
