@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Link2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { shortUrl } from "~/lib/short-url";
 import { CopyButton, ShortLink } from "./short-link";
@@ -12,10 +12,20 @@ export type CreateResult =
 type Props = {
   origin: string;
   defaultUrl?: string;
+  /** Custom aliases are for signed-in users. */
+  allowAlias?: boolean;
+  /** Shown under the new short link, e.g. an invitation to track it. */
+  resultNote?: ReactNode;
   onCreate: (input: { url: string; alias?: string }) => Promise<CreateResult>;
 };
 
-export function ShortenForm({ origin, defaultUrl, onCreate }: Props) {
+export function ShortenForm({
+  origin,
+  defaultUrl,
+  allowAlias = true,
+  resultNote,
+  onCreate,
+}: Props) {
   const [url, setUrl] = useState(defaultUrl ?? "");
   const [alias, setAlias] = useState("");
   const [showAlias, setShowAlias] = useState(false);
@@ -96,7 +106,7 @@ export function ShortenForm({ origin, defaultUrl, onCreate }: Props) {
               className="h-9 w-48 rounded-md border border-line-strong bg-card px-2 font-mono text-sm text-ink outline-none placeholder:text-ink-3 focus:border-ink"
             />
           </div>
-        ) : (
+        ) : allowAlias ? (
           <button
             type="button"
             onClick={() => setShowAlias(true)}
@@ -104,7 +114,7 @@ export function ShortenForm({ origin, defaultUrl, onCreate }: Props) {
           >
             Add custom alias
           </button>
-        )}
+        ) : null}
       </form>
 
       {error && (
@@ -117,7 +127,10 @@ export function ShortenForm({ origin, defaultUrl, onCreate }: Props) {
       )}
 
       {created && (
-        <Stub origin={origin} slug={created.slug} longUrl={created.url} />
+        <>
+          <Stub origin={origin} slug={created.slug} longUrl={created.url} />
+          {resultNote}
+        </>
       )}
     </div>
   );
