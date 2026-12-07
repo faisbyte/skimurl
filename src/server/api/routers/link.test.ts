@@ -138,3 +138,57 @@ describe("link.overview", () => {
     expect(overview.daily).toHaveLength(30);
   });
 });
+
+describe("link.createGuest", () => {
+  it("works without signing in and returns a claim token", async () => {
+    const link = await callerFor(db).link.createGuest({ url: "example.com/a" });
+    expect(link).toEqual({
+      slug: expect.stringMatching(/^[A-Za-z0-9]{7}$/),
+      url: "https://example.com/a",
+      claimToken: expect.any(String),
+    });
+  });
+
+  it("does not accept a custom alias", async () => {
+    await expect(
+      callerFor(db).link.createGuest({
+        url: "https://a.com",
+        alias: "promo",
+      } as { url: string }),
+    ).resolves.toMatchObject({ slug: expect.not.stringMatching("promo") });
+  });
+
+  it("maps an invalid URL to BAD_REQUEST", async () => {
+    await expect(
+      callerFor(db).link.createGuest({ url: "not a url" }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("link.claim", () => {
+  it("requires a signed-in user", async () => {
+    await expect(
+      callerFor(db).link.claim({ tokens: ["x"] }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("adds guest links to the caller's list", async () => {
+    const guest = await callerFor(db).link.createGuest({
+      url: "https://g.com",
+    });
+    const result = await callerFor(db, alice).link.claim({
+      tokens: [guest.claimToken],
+    });
+    expect(result).toEqual({ claimed: 1 });
+    const links = await callerFor(db, alice).link.list();
+    expect(links.map((l) => l.slug)).toEqual([guest.slug]);
+  });
+
+  it("limits how many tokens one call can claim", async () => {
+    await expect(
+      callerFor(db, alice).link.claim({
+        tokens: Array.from({ length: 101 }, (_, i) => `t${i}`),
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
